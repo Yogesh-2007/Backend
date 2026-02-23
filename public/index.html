@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | Backend Auth</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <a href="/" class="nav-logo">AuthApp</a>
+        <div class="nav-links" id="navLinks">
+            <!-- Dynamic links based on auth -->
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+        </div>
+    </nav>
+
+    <main class="hero">
+        <h1>Secure Authentication System</h1>
+        <p>A minimal working user interface for your robust backend project. Built with modern aesthetics and simple
+            integration.</p>
+        <div class="btn-group" id="heroButtons">
+            <a href="register.html"><button style="width: auto;">Get Started</button></a>
+            <a href="login.html"><button class="secondary" style="width: auto;">Sign In</button></a>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem("token");
+            const navLinks = document.getElementById("navLinks");
+            const heroButtons = document.getElementById("heroButtons");
+
+            if (token) {
+                // User is logged in
+                navLinks.innerHTML = `
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="#" onclick="logout()">Logout</a>
+                `;
+                heroButtons.innerHTML = `
+                    <a href="dashboard.html"><button style="width: auto;">Go to Dashboard</button></a>
+                `;
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem("token");
+            window.location.reload();
+        }
+    </script>
+
+    <footer style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.875rem;">
+        &copy; 2026 AuthApp Backend Project. All rights reserved.
+    </footer>
+</body>
+
+</html>

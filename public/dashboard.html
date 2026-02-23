@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AuthApp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <a href="/" class="nav-logo">AuthApp</a>
+        <div class="nav-links">
+            <button onclick="logout()" class="secondary" style="width: auto; padding: 0.5rem 1rem;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 800px; margin: 2rem auto;">
+            <div style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: var(--shadow);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <h2 style="text-align: left; margin-bottom: 0;">User Dashboard</h2>
+                        <p style="color: var(--text-muted);">Manage your profile and account settings</p>
+                    </div>
+                    <button onclick="getProfile()" style="width: auto;">Refresh Data</button>
+                </div>
+
+                <div id="alertBox"></div>
+
+                <div style="margin-top: 1rem;">
+                    <label>Raw Profile Response</label>
+                    <pre id="output">Loading profile data...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById("output");
+        const alertBox = document.getElementById("alertBox");
+
+        // Protected route check
+        async function getProfile() {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                window.location.href = "/login.html";
+                return;
+            }
+
+            try {
+                const res = await fetch("/api/profile", {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    localStorage.removeItem("token");
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                const data = await res.json();
+                output.innerText = JSON.stringify(data, null, 2);
+                alertBox.innerHTML = `<div class="alert alert-success">Profile loaded successfully.</div>`;
+            } catch (err) {
+                output.innerText = "Error loading profile.";
+                alertBox.innerHTML = `<div class="alert alert-error">Failed to fetch profile data.</div>`;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            window.location.href = "/login.html";
+        }
+
+        // Auto-load on entry
+        getProfile();
+    </script>
+</body>
+
+</html>

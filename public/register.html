@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | AuthApp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="auth-card">
+            <h2>Create Account</h2>
+            <p class="subtitle">Join AuthApp to get started</p>
+
+            <div id="alertBox"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="John Doe" required />
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="john@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required />
+                </div>
+                <button type="submit">Register</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+                Already have an account? <a href="login.html"
+                    style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const alertBox = document.getElementById("alertBox");
+
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const res = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alertBox.innerHTML = `<div class="alert alert-success">${data.message} Redirecting to login...</div>`;
+                    setTimeout(() => window.location.href = "login.html", 2000);
+                } else {
+                    alertBox.innerHTML = `<div class="alert alert-error">${data.message || 'Registration failed'}</div>`;
+                }
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">Something went wrong. Please try again.</div>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

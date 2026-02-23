@@ -30,5 +30,3 @@ This project supports user registration, login, protected routes, and frontend i
 - Morgan (request logger)
 
 ---
-
-## 📁 Project Structure
